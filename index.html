@@ -27,7 +27,7 @@
       src="./models/HipHopDancing_hashi.glb"
       ios-src="./models/HipHopDancing_hashi.usdz"
       alt="ヒップホップを踊るキャラクターの3Dモデル"
-      ar ar-modes="scene-viewer quick-look" ar-placement="floor"
+      ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor"
       camera-controls touch-action="pan-y" autoplay
       camera-orbit="0deg 78deg 105%" shadow-intensity="0.8">
       <button slot="ar-button" type="button" aria-describedby="status">床に置いてみる</button>
@@ -49,7 +49,7 @@
       if (failed) return;
       status.textContent = dancer.canActivateAR
         ? '「床に置いてみる」を押し、カメラを床に向けてゆっくり動かしてください。'
-        : 'ドラッグで視点を変えられます。ARを体験するには、iPhoneのSafariまたは対応するAndroid端末で開いてください。';
+        : 'ドラッグで視点を変えられます。ARを体験するには、iPhoneのSafariまたはARCore対応のAndroid端末のChromeで開いてください。';
     });
     dancer.addEventListener('error', () => {
       clearTimeout(timer);
@@ -59,9 +59,10 @@
     dancer.addEventListener('ar-status', ({detail}) => {
       if (detail.status === 'failed') {
         failed = true;
-        status.textContent = 'ARを起動できませんでした。対応ブラウザと端末のAR設定を確認してください。';
+        status.textContent = 'ARを起動できませんでした。AndroidではChromeを使い、Google Play 開発者サービス（AR）とカメラの許可を確認してください。';
       }
     });
   </script>
 </body>
 </html>
+
