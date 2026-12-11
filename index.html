@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hip Hop Dancing｜AR Campus</title>
+  <meta name="description" content="スマートフォンで床を認識し、目の前にダンサーを配置できます。">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #15171b; color: #f7f5ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 2rem, 58rem); margin: 0 auto; padding: clamp(1.5rem, 6vw, 4rem) 0 2rem; }
+    .site { color: #d6f68a; font-size: .875rem; font-weight: 700; margin: 0 0 .5rem; }
+    h1 { margin: 0 0 1.25rem; font-size: clamp(2rem, 7vw, 4.5rem); line-height: 1.1; letter-spacing: -.05em; }
+    model-viewer { display: block; width: 100%; height: clamp(22rem, 65svh, 38rem); border: 1px solid #464b50; border-radius: 1.25rem; background: radial-gradient(ellipse at 50% 55%, #454c4e, #262a30 75%); }
+    button { position: absolute; inset: auto auto 1.25rem 50%; transform: translateX(-50%); border: 0; border-radius: 999px; padding: .85rem 1.5rem; background: #d6f68a; color: #172008; font: inherit; font-weight: 750; white-space: nowrap; cursor: pointer; }
+    button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    #status { color: #cbd1d6; line-height: 1.65; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="site">AR Campus</p>
+    <h1>Hip Hop Dancing</h1>
+    <model-viewer id="dancer"
+      src="./models/HipHopDancing_hashi.glb"
+      ios-src="./models/HipHopDancing_hashi.usdz"
+      alt="ヒップホップを踊るキャラクターの3Dモデル"
+      ar ar-modes="scene-viewer quick-look" ar-placement="floor"
+      camera-controls touch-action="pan-y" autoplay
+      camera-orbit="0deg 78deg 105%" shadow-intensity="0.8">
+      <button slot="ar-button" type="button" aria-describedby="status">床に置いてみる</button>
+    </model-viewer>
+    <p id="status" role="status">3Dモデルを読み込んでいます。</p>
+    <noscript>3D表示にはJavaScriptが必要です。</noscript>
+  </main>
+  <script type="module">
+    const dancer = document.querySelector('#dancer');
+    const status = document.querySelector('#status');
+    let failed = false;
+    const timer = setTimeout(() => {
+      status.textContent = '読み込みに時間がかかっています。通信環境を確認してください。';
+    }, 15000);
+
+    dancer.addEventListener('load', async () => {
+      clearTimeout(timer);
+      await dancer.updateComplete;
+      if (failed) return;
+      status.textContent = dancer.canActivateAR
+        ? '「床に置いてみる」を押し、カメラを床に向けてゆっくり動かしてください。'
+        : 'ドラッグで視点を変えられます。ARを体験するには、iPhoneのSafariまたは対応するAndroid端末で開いてください。';
+    });
+    dancer.addEventListener('error', () => {
+      clearTimeout(timer);
+      failed = true;
+      status.textContent = '3Dモデルを読み込めませんでした。ページを開き直してください。';
+    });
+    dancer.addEventListener('ar-status', ({detail}) => {
+      if (detail.status === 'failed') {
+        failed = true;
+        status.textContent = 'ARを起動できませんでした。対応ブラウザと端末のAR設定を確認してください。';
+      }
+    });
+  </script>
+</body>
+</html>
